@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<title>ToberKFZ – Kfz-Werkstatt in Sieverstedt</title>
+<meta name="robots" content="noindex, nofollow"><!-- Entwurf: vor Livegang entfernen -->
+<meta name="description" content="KFZ-Service für alle Marken in Sieverstedt: Inspektion, Reparatur, Reifenservice, HU/AU, Unfallinstandsetzung und KFZ-Transporte.">
+<style>
+:root{
+  /* Farben */
+  --asphalt:#0a0a0c; --asphalt2:#111115; --line:rgba(242,239,234,.10);
+  --bone:#f2efea; --chrome:#c9ccd2; --mute:#9a9ca3;
+  --signal:#e3202a; --ember:#ff5b61; --blood:#2a070a;
+  /* Schrift: industrielle, schmale Schrift (Bahnschrift ist auf Windows vorhanden), dazu Katalog-Mono */
+  --display:"Bahnschrift","DIN Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono","SF Mono",ui-monospace,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--asphalt)}
+body{font-family:var(--body);background:var(--asphalt);color:var(--bone);line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px;border-radius:4px}
+.cond{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 75;text-transform:uppercase}
+
+/* ---------- Kopfzeile ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:14px clamp(16px,4vw,48px);background:linear-gradient(#0a0a0cd9,#0a0a0c00)}
+.brand{display:flex;flex-direction:row;align-items:center;line-height:1;gap:14px}
+.brand .bt{display:flex;flex-direction:column;gap:5px}
+.brand img{height:30px;width:auto;display:block}
+@media (max-width:560px){.brand img{height:22px}.brand{gap:10px}}
+.brand b{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 80;font-size:clamp(22px,2.4vw,30px);letter-spacing:.1em;font-weight:700;text-transform:uppercase}
+.brand b i{font-style:normal;color:var(--signal)}
+.brand span{font-family:var(--mono);font-size:10.5px;letter-spacing:.28em;color:var(--mute);text-transform:uppercase}
+.nav{display:flex;gap:clamp(14px,2.2vw,34px);align-items:center;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.nav a{color:var(--chrome);transition:color .2s}
+.nav a:hover{color:var(--ember)}
+.nav .tel{padding:10px 18px;border:1px solid var(--signal);border-radius:2px;color:var(--bone);white-space:nowrap;letter-spacing:.1em}
+.nav .tel:hover{background:var(--signal);color:#fff}
+.burger{all:unset;display:none;box-sizing:border-box;cursor:pointer;width:46px;height:46px;position:relative;z-index:60}
+.burger span{position:absolute;left:11px;right:11px;height:2px;background:var(--bone);transition:transform .3s,opacity .2s,top .3s}
+.burger span:nth-child(1){top:16px}.burger span:nth-child(2){top:22px}.burger span:nth-child(3){top:28px}
+.burger:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.top.open .burger span:nth-child(1){top:22px;transform:rotate(45deg)}
+.top.open .burger span:nth-child(2){opacity:0}
+.top.open .burger span:nth-child(3){top:22px;transform:rotate(-45deg)}
+@media (max-width:860px){
+  .burger{display:block}
+  .brand{position:relative;z-index:60}
+  .nav{position:fixed;inset:0;z-index:55;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:96px clamp(24px,8vw,64px) 48px;
+    background:rgba(10,10,12,.98);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s}
+  .top.open .nav{opacity:1;visibility:visible}
+  .nav a{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 78;font-size:clamp(38px,11vw,56px);letter-spacing:.02em;text-transform:uppercase;line-height:1.15;padding:6px 0;color:var(--bone)}
+  .nav a.on{box-shadow:none;color:var(--ember)}
+  .nav .tel{margin-top:22px;font-family:var(--mono);font-size:15px;letter-spacing:.1em;padding:14px 20px;border:1px solid var(--signal)}
+}
+body.menu-open{overflow:hidden}
+
+/* ---------- Scroll-Bühne ---------- */
+#story{position:relative;height:900vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--asphalt)}
+.glow{position:absolute;inset:0;pointer-events:none;
+  background:
+   radial-gradient(55% 50% at 50% 60%, rgba(227,32,42,calc(.15 + var(--g,0)*.2)) 0%, rgba(227,32,42,0) 70%),
+   radial-gradient(120% 90% at 50% 125%, #240608 0%, rgba(10,10,12,0) 60%),
+   radial-gradient(90% 80% at 50% 50%, rgba(10,10,12,0) 55%, rgba(0,0,0,.65) 100%);}
+.grid{position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:72px 72px;-webkit-mask-image:radial-gradient(70% 60% at 50% 58%,#000 0%,transparent 75%);mask-image:radial-gradient(70% 60% at 50% 58%,#000 0%,transparent 75%)}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.11;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+#world{position:absolute;left:0;top:0;width:3640px;height:2100px;transform-origin:0 0}
+/* Während der Bewegung eigene Ebenen (flüssig), im Stillstand neu rastern (gestochen scharf) */
+.moving #world,.moving .p,.moving .inner,.moving .refl,.moving .sheen{will-change:transform}
+#world .g:not(svg){position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;transition:opacity .6s ease}
+#world svg.g{position:absolute;left:0;top:0;pointer-events:none;transition:opacity .6s ease}
+#world[data-active] .g{opacity:.14}
+#world[data-active="motor"] .g[data-group="motor"],
+#world[data-active="rad"] .g[data-group="rad"],
+#world[data-active="fahrwerk"] .g[data-group="fahrwerk"],
+#world[data-active="karosserie"] .g[data-group="karosserie"],
+#world[data-active] .g.always{opacity:1}
+.p{position:absolute;user-select:none;-webkit-user-drag:none}
+.floor{position:absolute;left:330px;width:2940px;top:1470px;height:150px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.9),rgba(0,0,0,0));transform-origin:50% 50%}
+.horizon{position:absolute;left:230px;width:3180px;top:1534px;height:3px;
+  background:linear-gradient(90deg,transparent,rgba(227,32,42,.85) 20%,rgba(255,91,97,.95) 50%,rgba(227,32,42,.85) 80%,transparent);opacity:.4}
+.refl{position:absolute;left:0;top:1529px;width:3640px;height:900px;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,0) 62%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,0) 62%)}
+.refl img{position:absolute;transform:scaleY(-1)}
+.sheen{position:absolute;pointer-events:none;mix-blend-mode:soft-light;
+  background-image:linear-gradient(100deg,transparent 41%,rgba(255,240,240,.95) 50%,transparent 59%);
+  background-size:320% 100%;background-repeat:no-repeat;
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.inner{position:absolute;opacity:0}
+.inner svg{width:100%;height:100%;overflow:visible}
+.o{stroke:#ff5058;stroke-width:3.4;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.f{fill:rgba(227,32,42,.09)}
+.f2{fill:rgba(227,32,42,.5);stroke:#ff8a8f}
+.thin{stroke-width:1.6;opacity:.8}
+
+/* Katalog-Nummern auf der Bühne */
+.co{transition:opacity .5s ease}
+#world[data-active] .co{opacity:.18}
+#world[data-active="motor"] .co[data-g="motor"],#world[data-active="rad"] .co[data-g="rad"],
+#world[data-active="fahrwerk"] .co[data-g="fahrwerk"],#world[data-active="karosserie"] .co[data-g="karosserie"]{opacity:1}
+.co line{stroke:#ff5058;stroke-width:2.6;opacity:.85}
+.co .dot{fill:#ff5058}
+.co .ring{fill:#0a0a0c;stroke:#ff5058;stroke-width:3.2}
+.co text{font:700 38px var(--mono);fill:#f2efea;text-anchor:middle;dominant-baseline:central}
+
+/* ---------- Overlays ---------- */
+.hero{position:absolute;left:clamp(16px,4vw,64px);top:clamp(86px,14vh,150px);max-width:min(900px,92vw);pointer-events:none;z-index:6}
+.hero .kick{max-width:none;font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--ember);margin-bottom:16px;display:flex;align-items:center;gap:14px}
+.hero .kick::before{content:"";width:34px;height:2px;background:var(--signal)}
+.hero h1{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 75;text-transform:uppercase;
+  font-size:clamp(46px,8.2vw,150px);line-height:.88;font-weight:700;letter-spacing:-.005em}
+.hero h1 em{font-style:normal;color:var(--signal)}
+.hero p{margin-top:20px;color:#cfcbc4;font-size:clamp(15px,1.4vw,19px);max-width:38ch}
+.scrollhint{position:absolute;right:clamp(16px,4vw,64px);bottom:26px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:6;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.scrollhint i{width:1px;height:42px;background:linear-gradient(var(--signal),transparent);animation:drip 1.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(.2);transform-origin:bottom}}
+
+.card{position:absolute;left:clamp(16px,4vw,64px);bottom:clamp(24px,7vh,80px);width:min(440px,calc(100vw - 32px));z-index:6;
+  padding:22px 26px 24px 28px;border-left:3px solid var(--signal);background:linear-gradient(90deg,rgba(14,10,11,.94),rgba(14,10,11,.78));
+  opacity:0;transform:translateX(-14px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.card.on{opacity:1;transform:none;pointer-events:auto}
+.card .no{font-family:var(--mono);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ember);margin-bottom:10px}
+.card h2{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 80;text-transform:uppercase;font-size:clamp(28px,3vw,42px);line-height:1;margin-bottom:12px;font-weight:700}
+.card p{color:#d6d2cb;font-size:15.5px}
+.card ul{margin-top:14px;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.card li{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;padding:5px 10px;border:1px solid rgba(255,91,97,.45);color:#ffd6d6}
+
+.legend{position:absolute;right:clamp(14px,4vw,64px);top:92px;z-index:6;width:min(350px,40vw);padding:14px 16px 12px;
+  background:rgba(10,10,12,.72);border-top:2px solid var(--signal);opacity:0;pointer-events:none}
+.legend h3{font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.3em;color:var(--mute);margin-bottom:10px;text-transform:uppercase}
+.legend ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}
+.legend li{display:flex;gap:8px;align-items:baseline;font-family:var(--mono);font-size:11.5px;color:var(--mute);transition:color .3s}
+.legend li b{font-weight:700;color:var(--bone);min-width:18px;transition:color .3s}
+.legend li.on,.legend li.on b{color:var(--ember)}
+@media (max-width:760px){.legend{display:none}}
+
+.dots{position:absolute;right:clamp(12px,2.4vw,34px);top:58%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;z-index:6}
+.dots button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;flex-direction:row-reverse;color:var(--mute);font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase}
+.dots button i{width:10px;height:10px;border:1.5px solid var(--mute);transform:rotate(45deg);transition:.3s}
+.dots button span{opacity:0;transform:translateX(6px);transition:.3s}
+.dots button:hover span,.dots button.on span{opacity:1;transform:none}
+.dots button.on i{background:var(--signal);border-color:var(--signal);box-shadow:0 0 12px var(--signal)}
+.dots button.on{color:var(--bone)}
+.dots button:focus-visible{outline:2px solid var(--ember);outline-offset:4px}
+@media (max-width:700px){.dots{display:none}}
+
+.cta{position:absolute;left:50%;bottom:clamp(30px,9vh,100px);transform:translateX(-50%);text-align:center;opacity:0;pointer-events:none;width:min(640px,92vw);z-index:6}
+.cta.on{pointer-events:auto}
+.cta h2{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 75;text-transform:uppercase;font-size:clamp(34px,4.8vw,70px);line-height:.92;margin-bottom:12px;font-weight:700}
+.cta h2 em{font-style:normal;color:var(--signal)}
+.cta p{color:#cfcbc4;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;background:var(--signal);color:#fff;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(227,32,42,.5);background:#f12b35}
+.btn.ghost{background:transparent;color:var(--bone);border:1px solid rgba(242,239,234,.35);margin-left:10px}
+.btn.ghost:hover{background:rgba(242,239,234,.08);box-shadow:none}
+
+/* ---------- Leichter Modus (Handys) und Ersatzansicht ---------- */
+html[data-mode=lite] .grain,html[data-mode=lite] .sheen,html[data-mode=lite] .refl{display:none}
+html[data-mode=lite] #world .g{transition:none}
+html[data-mode=lite] .glow{background:radial-gradient(60% 40% at 50% 60%,rgba(227,32,42,.2),rgba(227,32,42,0) 70%)}
+html[data-mode=static] #story{height:auto}
+html[data-mode=static] .stage{position:relative;height:auto;overflow:visible;padding-bottom:48px}
+html[data-mode=static] #world,html[data-mode=static] .legend,html[data-mode=static] .dots,html[data-mode=static] .scrollhint,
+html[data-mode=static] .tiphint,html[data-mode=static] .detail,html[data-mode=static] .card,html[data-mode=static] .grain,
+html[data-mode=static] .tip,html[data-mode=static] .grid{display:none!important}
+html[data-mode=static] .hero{position:relative;left:auto;top:auto;opacity:1!important;transform:none!important;padding:108px 18px 0;max-width:none}
+html[data-mode=static] .cta{position:relative;left:auto;bottom:auto;transform:none!important;opacity:1!important;pointer-events:auto;margin:36px auto 0;padding:0 18px;width:100%}
+.static-wrap{padding:8px 18px 0;display:grid;gap:14px}
+.static-note{color:var(--mute);font-size:14px}
+.static-note a{color:var(--ember);text-decoration:underline;text-underline-offset:3px}
+.static-car{width:100%;height:auto;margin:8px 0 4px}
+.static-card{padding:20px 22px;border-left:3px solid var(--signal);background:var(--asphalt2)}
+.static-card .no{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);margin-bottom:8px}
+.static-card h2{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 80;text-transform:uppercase;font-size:30px;line-height:1;margin-bottom:8px;font-weight:700}
+.static-card p{color:#d6d2cb;font-size:15px}
+.static-card ul{margin-top:12px;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.static-card li{font-family:var(--mono);font-size:11px;padding:4px 9px;border:1px solid rgba(255,91,97,.45);color:#ffd6d6}
+
+/* ---------- Anklickbare Teile ---------- */
+.p.static{pointer-events:none}
+.interactive .p:not(.static),.interactive .inner,.interactive .co{pointer-events:auto;cursor:pointer}
+.interactive .legend{pointer-events:auto}
+.p.hov,.p.sel,.inner.hov,.inner.sel{filter:drop-shadow(0 0 26px rgba(255,70,80,.95)) brightness(1.14)}
+.co.hov .ring,.co.sel .ring{fill:#e3202a}
+.legend button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;width:100%;color:inherit}
+.legend button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.legend li.hov,.legend li.hov b,.legend li.sel,.legend li.sel b{color:var(--ember)}
+.legend li.sel span{text-decoration:underline;text-underline-offset:3px}
+.tip{position:fixed;left:0;top:0;z-index:9;pointer-events:none;padding:6px 10px;background:#0a0a0c;border:1px solid var(--signal);
+  font:600 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--bone);opacity:0;white-space:nowrap}
+.tiphint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;pointer-events:none;
+  font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);opacity:0;white-space:nowrap}
+.detail{position:absolute;left:clamp(16px,4vw,64px);bottom:clamp(24px,7vh,80px);width:min(460px,calc(100vw - 32px));z-index:8;
+  padding:24px 28px 26px 30px;border-left:3px solid var(--signal);background:linear-gradient(90deg,rgba(14,10,11,.97),rgba(14,10,11,.88));
+  opacity:0;transform:translateX(-14px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+.detail.on{opacity:1;transform:none;pointer-events:auto}
+.detail .x{all:unset;cursor:pointer;position:absolute;right:14px;top:10px;width:34px;height:34px;display:grid;place-items:center;font:400 26px var(--mono);color:var(--mute)}
+.detail .x:hover{color:var(--ember)}
+.detail .x:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.detail .no{font-family:var(--mono);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ember);margin-bottom:10px;padding-right:36px}
+.detail h2{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 80;text-transform:uppercase;font-size:clamp(28px,3vw,42px);line-height:1;margin-bottom:12px;font-weight:700}
+.detail p{color:#d6d2cb;font-size:15.5px}
+.detail ul{margin-top:14px;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.detail li{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;padding:5px 10px;border:1px solid rgba(255,91,97,.45);color:#ffd6d6}
+.detail .act{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px}
+.detail .act .btn{padding:12px 20px;font-size:12px}
+.detail .act .btn.ghost{margin-left:0}
+
+/* ---------- Inhalt unter der Bühne ---------- */
+section.s{padding:clamp(70px,10vw,140px) clamp(16px,6vw,96px);position:relative}
+.wrap{max-width:1240px;margin:0 auto}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--ember);margin-bottom:16px;display:flex;align-items:center;gap:14px}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--signal)}
+h2.t{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 75;text-transform:uppercase;
+  font-size:clamp(40px,6.2vw,92px);line-height:.92;font-weight:700;margin-bottom:clamp(30px,4.5vw,64px);max-width:15ch}
+.list{display:grid;grid-template-columns:repeat(2,1fr);column-gap:clamp(24px,5vw,80px)}
+@media (max-width:760px){.list{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:18px 1fr;gap:6px 16px;padding:24px 0;border-top:1px solid var(--line)}
+.row::before{content:"";width:9px;height:9px;background:var(--signal);margin-top:11px}
+.row h3{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 80;text-transform:uppercase;font-size:clamp(24px,2.4vw,32px);font-weight:700;line-height:1.05;letter-spacing:.01em}
+.row p{grid-column:2;color:var(--mute);font-size:15.5px;max-width:46ch}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,80px);align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.tbl{width:100%;border-collapse:collapse;font-family:var(--mono)}
+.tbl td{padding:15px 0;border-bottom:1px solid var(--line);font-size:16px;color:var(--chrome)}
+.tbl td:last-child{text-align:right;color:var(--bone);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.tbl tr.today td{color:var(--ember)}
+.status{display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--chrome)}
+.status i{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 10px #3ddc84}
+.status.closed i{background:var(--signal);box-shadow:0 0 10px var(--signal)}
+.addr{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 80;text-transform:uppercase;font-size:clamp(30px,3.6vw,52px);line-height:1;font-weight:700}
+.addr small{display:block;font-family:var(--mono);font-size:14px;letter-spacing:.06em;text-transform:none;color:var(--mute);margin-top:20px;line-height:1.5;font-weight:400}
+.addr small a{color:var(--ember)}
+.lead{color:#cfcbc4;font-size:17px}
+footer{padding:36px clamp(16px,6vw,96px);border-top:1px solid var(--line);color:var(--mute);font-family:var(--mono);font-size:12px;letter-spacing:.06em;display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between}
+footer a:hover{color:var(--ember)}
+.rev{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.rev.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  .rev{opacity:1;transform:none;transition:none}
+  .scrollhint i{animation:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="index.html" aria-label="ToberKFZ Startseite"><img src="assets/logo-car.webp" alt="" width="141" height="30"><div class="bt"><b>Tober<i>KFZ</i></b><span>Kfz-Werkstatt Sieverstedt</span></div></a>
+  <button class="burger" id="burger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+  <nav class="nav" id="nav" aria-label="Hauptmenü"><a href="index.html" class="on">Home</a><a href="werkstatt.html">KFZ-Werkstatt</a><a href="transporte.html">KFZ-Transporte</a><a href="karriere.html">Karriere</a><a href="kontakt.html">Kontakt</a><a class="tel" href="tel:+4946039643829">04603 96 43 829</a></nav>
+</header>
+
+<main id="top">
+<section id="story" aria-label="Unser Service am Fahrzeug">
+  <div class="stage" id="stage">
+    <div class="glow" id="glow"></div>
+    <div class="grid"></div>
+
+    <div id="world">
+      <div class="floor" id="floor"></div>
+      <div class="horizon" id="horizon"></div>
+      <div class="refl" id="refl"></div>
+      <div class="g always" data-group="all" id="g-holes"></div>
+      <div class="g base" data-group="karosserie" id="g-shell"></div>
+      <div class="sheen" id="sheen"></div>
+      <div class="g" data-group="motor" id="g-motor"></div>
+      <div class="g" data-group="rad" id="g-rad"></div>
+      <div class="g" data-group="fahrwerk" id="g-fahrwerk"></div>
+      <div class="g" data-group="karosserie" id="g-kar"></div>
+      <svg class="g always" id="labels" viewBox="0 0 3640 2100" width="3640" height="2100" style="opacity:0" aria-hidden="true"></svg>
+    </div>
+
+    <div class="hero" id="hero">
+      <p class="kick">Kfz-Werkstatt · Sieverstedt · alle Marken</p>
+      <h1>Bis ins<br><em>letzte Detail.</em></h1>
+      <p>Inspektion, Reparatur, Reifen und mehr. Scrollen Sie und sehen Sie, was wir an Ihrem Fahrzeug tun.</p>
+    </div>
+    <div class="scrollhint" id="hint"><span>Scrollen</span><i></i></div>
+
+    <aside class="legend" id="legend" aria-label="Teileliste"><h3>Teileliste</h3><ol id="legend-ol"></ol></aside>
+
+    <aside class="detail" id="detail" aria-label="Details zum gewählten Teil">
+      <button class="x" id="d-x" aria-label="Schließen">×</button>
+      <div class="no" id="d-no"></div>
+      <h2 id="d-h"></h2>
+      <p id="d-p"></p>
+      <ul id="d-ul"></ul>
+      <div class="act"><a class="btn" id="d-link" href="werkstatt.html">Zur Leistung</a><a class="btn ghost" href="tel:+4946039643829">Anrufen</a></div>
+    </aside>
+    <div class="tiphint" id="tiphint"></div>
+
+    <div class="card" id="card" aria-live="polite">
+      <div class="no" id="c-no"></div>
+      <h2 id="c-h"></h2>
+      <p id="c-p"></p>
+      <ul id="c-ul"></ul>
+    </div>
+
+    <nav class="dots" id="dots" aria-label="Kapitel"></nav>
+
+    <div class="cta" id="cta">
+      <h2>Alles wieder <em>zusammen.</em><br>Ihr Auto bald auch.</h2>
+      <p>Rufen Sie uns an oder schreiben Sie uns. Wir finden einen Termin.</p>
+      <a class="btn" href="tel:+4946039643829">Jetzt anrufen</a><a class="btn ghost" href="kontakt.html">Zum Kontakt</a>
+    </div>
+    <div class="grain"></div>
+  </div>
+  <div class="tip" id="tip"></div>
+</section>
+
+<section class="s" id="leistungen">
+  <div class="wrap">
+    <p class="eyebrow rev">KFZ-Werkstatt</p>
+    <h2 class="t rev">Was wir für Ihr Fahrzeug tun.</h2>
+    <div class="list">
+      <article class="row rev"><h3>Inspektion &amp; Wartung</h3><p>Regelmäßige Inspektionen und Wartungen für Langlebigkeit und Sicherheit, mit Ölwechsel, Bremsenservice und Verschleißteilen.</p></article>
+      <article class="row rev"><h3>Reparaturen</h3><p>Motor- und Getriebereparaturen, Abgasanlagen, Karosseriearbeiten und elektronische Diagnose.</p></article>
+      <article class="row rev"><h3>Reifenservice</h3><p>Reifenwechsel, Markenreifen, Achsvermessung und Einlagerung. Sicherheit beginnt bei den Reifen.</p></article>
+      <article class="row rev"><h3>Klimaservice</h3><p>Systemcheck, Filter- und Kältemittelwechsel sowie Desinfektion der Klimaanlage.</p></article>
+      <article class="row rev"><h3>HU/AU</h3><p>Hauptuntersuchung und Abgasuntersuchung, direkt bei uns vor Ort.</p></article>
+      <article class="row rev"><h3>Unfallinstandsetzung</h3><p>Schadensaufnahme, Karosserie-Reparatur, Abstimmung mit der Versicherung sowie Hol- und Bringservice.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="transport" style="background:var(--asphalt2)">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow rev">KFZ-Transporte</p>
+      <h2 class="t rev">Sicher, schnell und professionell von A nach B.</h2>
+    </div>
+    <div class="rev lead">
+      <p>Transport und Überführung für Privatfahrzeuge, Oldtimer und Nutzfahrzeuge, deutschlandweit und europaweit. Für Autohändler und Leasinggesellschaften gibt es Flottenlösungen, für Oldtimer und Luxuswagen Spezialtransporte in geschlossenen Fahrzeugen.</p>
+      <p style="margin-top:26px"><a class="btn" href="transporte.html">Mehr zu den Transporten</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="kontakt">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow rev">Öffnungszeiten</p>
+      <h2 class="t rev">Wir sind für Sie da.</h2>
+      <p class="status rev" id="status" hidden><i></i><span id="status-t"></span></p>
+      <table class="tbl rev" id="hours">
+        <tr data-d="1"><td>Montag</td><td>08:00 – 17:00</td></tr>
+        <tr data-d="2"><td>Dienstag</td><td>08:00 – 17:00</td></tr>
+        <tr data-d="3"><td>Mittwoch</td><td>08:00 – 17:00</td></tr>
+        <tr data-d="4"><td>Donnerstag</td><td>08:00 – 17:00</td></tr>
+        <tr data-d="5"><td>Freitag</td><td>08:00 – 14:00</td></tr>
+      </table>
+    </div>
+    <div class="rev">
+      <p class="eyebrow">Hier finden Sie uns</p>
+      <p class="addr">ToberKFZ<br>Schleswiger Str. 9<br>24885 Sieverstedt
+        <small>Telefon <a href="tel:+4946039643829">+49 (0) 4603 96 43 829</a></small></p>
+      <p style="margin-top:30px"><a class="btn" href="kontakt.html">Kontakt aufnehmen</a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>© ToberKFZ</span>
+  <span><a href="impressum.html">Impressum</a> &nbsp;·&nbsp; <a href="datenschutz.html">Datenschutz</a> &nbsp;·&nbsp; <a href="agb.html">AGB</a> &nbsp;·&nbsp; <a href="cookies.html">Cookies</a></span>
+  <span><a href="https://www.facebook.com/mtautoshopoffiziell" rel="noopener">Facebook</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/mtautoshopoffiziell/" rel="noopener">Instagram</a></span>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const OX = 330;                     // Versatz der Fotoebenen auf der Bühne
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (p, a, b) => cl((p - a) / (b - a));
+const ease = t => t * t * (3 - 2 * t);
+const qs0 = new URLSearchParams(location.search);
+const prefersReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const forceMotion = qs0.get('motion') === '1';
+const reduce = prefersReduce && !forceMotion;
+
+/* Modus: full (Desktop), lite (Handy, weniger Speicher), static (Ersatzansicht nach einem Absturz) */
+let MODE = (matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 700) ? 'lite' : 'full';
+const DEVICE_MODE = MODE;
+try {
+  const last = +sessionStorage.getItem('tk_boot') || 0;
+  if (last && Date.now() - last < 20000) MODE = 'static';   // Neustart kurz nach dem letzten Start: vermutlich abgestürzt
+  sessionStorage.setItem('tk_boot', String(Date.now()));
+  const clearBoot = () => { try { sessionStorage.removeItem('tk_boot'); } catch (e) {} };
+  addEventListener('pagehide', clearBoot);
+  setTimeout(clearBoot, 6000);                              // stabil gelaufen: Merker löschen, nächster Start versucht wieder die Animation
+} catch (e) {}
+if (prefersReduce && !forceMotion) MODE = 'static';          // Nutzer wünscht wenig Bewegung: vereinfachte Ansicht, Animation per Knopf
+const qm = qs0.get('mode');
+if (qm === 'full' || qm === 'lite' || qm === 'static') MODE = qm;
+document.documentElement.dataset.mode = MODE;
+if (forceMotion) document.documentElement.dataset.motion = 'on';
+
+function buildStatic(){
+  const wrap = document.createElement('div'); wrap.className = 'static-wrap';
+  const why = prefersReduce ? 'Ihr Gerät ist auf „Bewegung reduzieren“ gestellt.' : 'Vereinfachte Ansicht.';
+  wrap.innerHTML = '<img class="static-car" src="assets/hero-m.webp" alt="Rot foliertes Fahrzeug in Seitenansicht">' +
+    `<p class="static-note">${why} <a href="?mode=${DEVICE_MODE}&motion=1">Animation ansehen</a></p>` +
+    CHAPTERS.map(c => `<article class="static-card"><div class="no">${c.no}</div><h2>${c.h}</h2><p>${c.p}</p><ul>${c.tags.map(t => `<li>${t}</li>`).join('')}</ul></article>`).join('');
+  document.getElementById('hero').after(wrap);
+  document.getElementById('cta').classList.add('on');
+}
+
+const story = document.getElementById('story');
+const stage = document.getElementById('stage');
+const world = document.getElementById('world');
+
+/* ---------- Kapitel (verweisen auf Positionen der Teileliste) ---------- */
+const LEGEND = [
+  { n:1,  t:'Motor',              g:'motor' },
+  { n:2,  t:'Räder (2×)',         g:'rad' },
+  { n:3,  t:'Bremsscheiben (2×)', g:'rad' },
+  { n:4,  t:'Federbeine (2×)',    g:'fahrwerk' },
+  { n:5,  t:'Seitenschweller',    g:'karosserie' },
+  { n:6,  t:'Tür vorn',           g:'karosserie' },
+  { n:7,  t:'Tür hinten',         g:'karosserie' },
+  { n:8,  t:'Außenspiegel',       g:'karosserie' },
+  { n:9,  t:'Frontschürze',       g:'karosserie' },
+  { n:10, t:'Heckschürze',        g:'karosserie' },
+];
+const PART_POS = { motor:1, wheel_f:2, wheel_r:2, disc_f:3, disc_r:3, damp_f:4, damp_r:4, skirt:5, door_f:6, door_r:7, mirror:8, bumper_f:9, bumper_r:10 };
+const KAR_TXT = 'Schadensaufnahme, Karosserie-Reparatur und Abstimmung mit der Versicherung. Auf Wunsch holen und bringen wir Ihr Fahrzeug.';
+const DETAIL = {
+  1:  { h:'Motor und Elektronik', p:'Motor- und Getriebereparaturen, Abgasanlagen und elektronische Diagnose. Wir finden den Fehler und beheben ihn, bei allen Marken.', tags:['Reparaturen','Elektronische Diagnose','Abgasanlage'] },
+  2:  { h:'Räder und Reifen', p:'Reifenwechsel, Markenreifen, Achsvermessung und Einlagerung. Sicherheit beginnt bei den Reifen.', tags:['Reifenservice','Achsvermessung','Einlagerung'] },
+  3:  { h:'Bremsen', p:'Der Bremsenservice gehört zur Inspektion und Wartung, einschließlich des Austauschs von Verschleißteilen.', tags:['Inspektion & Wartung','Bremsenservice','Verschleißteile'] },
+  4:  { h:'Fahrwerk und Achsen', p:'Die Achsvermessung und die regelmäßige Inspektion halten Ihr Fahrzeug langlebig und sicher.', tags:['Achsvermessung','Inspektion & Wartung'] },
+  5:  { h:'Karosseriearbeiten', p:KAR_TXT, tags:['Karosserie','Unfallinstandsetzung'] },
+  6:  { h:'Tür vorn', p:KAR_TXT, tags:['Unfallinstandsetzung','Hol- und Bringservice'] },
+  7:  { h:'Tür hinten', p:KAR_TXT, tags:['Unfallinstandsetzung','Hol- und Bringservice'] },
+  8:  { h:'Außenspiegel', p:KAR_TXT, tags:['Unfallinstandsetzung','Hol- und Bringservice'] },
+  9:  { h:'Frontschürze', p:KAR_TXT, tags:['Unfallinstandsetzung','Hol- und Bringservice'] },
+  10: { h:'Heckschürze', p:KAR_TXT, tags:['Unfallinstandsetzung','Hol- und Bringservice'] },
+};
+const CHAPTERS = [
+  { id:'motor', no:'Pos. 1 · Motor', h:'Motor und Elektronik', p:'Von der Diagnose bis zur Motor- und Getriebereparatur. Wir finden den Fehler und beheben ihn, bei allen Marken.', tags:['Reparaturen','Elektronische Diagnose','Abgasanlage'], a:.44, b:.55 },
+  { id:'rad', no:'Pos. 2 und 3 · Räder, Bremsen', h:'Räder und Bremsen', p:'Reifenwechsel, Markenreifen, Achsvermessung und Einlagerung. Dazu der Bremsenservice mit Belägen und Scheiben.', tags:['Reifenservice','Bremsenservice','Achsvermessung'], a:.55, b:.66 },
+  { id:'fahrwerk', no:'Pos. 4 · Federbeine', h:'Inspektion und Fahrwerk', p:'Regelmäßige Wartung hält Ihr Fahrzeug sicher. Ölwechsel, Verschleißteile, Klimaservice und HU/AU erledigen wir direkt vor Ort.', tags:['Inspektion & Wartung','HU/AU','Klimaservice'], a:.66, b:.77 },
+  { id:'karosserie', no:'Pos. 5 bis 10 · Karosserie', h:'Karosserie und Unfallschaden', p:'Schadensaufnahme, Karosserie-Reparatur und Abstimmung mit der Versicherung. Auf Wunsch holen und bringen wir Ihr Fahrzeug.', tags:['Unfallinstandsetzung','Hol- und Bringservice'], a:.77, b:.88 },
+];
+
+/* ---------- Bauteile ---------- */
+const parts = {};
+const END_A = .895, END_B = .975;     // Wiederzusammenbau
+const PART_CFG = {
+  // dx, dy, rot (Grad), Start, Ende der Auseinanderbewegung, Gruppe
+  wheel_f:  [-230, 260, -8, .09,.30,'rad'],
+  wheel_r:  [ 250, 260,  8, .11,.32,'rad'],
+  skirt:    [   0, 120,  0, .15,.34,'karosserie'],
+  bumper_f: [-330,  90, -2, .17,.36,'karosserie'],
+  bumper_r: [ 260,  80,  2, .19,.38,'karosserie'],
+  door_f:   [ -60,-340, -3, .14,.35,'karosserie'],
+  door_r:   [ 120,-390,  3, .16,.37,'karosserie'],
+  mirror:   [-380,-380, -9, .18,.38,'karosserie'],
+};
+const PART_ORDER = ['skirt','wheel_f','wheel_r','bumper_f','bumper_r','door_f','door_r','mirror'];
+
+/* Innenteile: Startpunkt (versteckt) -> Endpunkt, Größe */
+const INNER = {
+  motor:  { g:'motor',    w:700, h:520, home:[ 700, 1130], fin:[ 560, 470], a:.20,b:.40 },
+  disc_f: { g:'rad',      w:440, h:440, home:[ 830,1266], fin:[1010,1700], a:.22,b:.40 },
+  disc_r: { g:'rad',      w:440, h:440, home:[2660,1290], fin:[2420,1700], a:.24,b:.42 },
+  damp_f: { g:'fahrwerk', w:190, h:520, home:[ 830,1120], fin:[1560,1790], a:.26,b:.44 },
+  damp_r: { g:'fahrwerk', w:190, h:520, home:[2660,1120], fin:[2150,1790], a:.28,b:.46 },
+};
+
+/* Nummern-Marker (Katalogstil): Kreis, Zielpunkt am Bauteil */
+const CALLOUTS = [
+  { n:1,  g:'motor',      c:[ 150, 800], t:[[ 300, 690]] },
+  { n:2,  g:'rad',        c:[ 600,1870], t:[[ 600,1750]] },
+  { n:2,  g:'rad',        c:[2910,1870], t:[[2910,1790]] },
+  { n:3,  g:'rad',        c:[1010,2000], t:[[1010,1912]] },
+  { n:3,  g:'rad',        c:[2420,2000], t:[[2420,1912]] },
+  { n:4,  g:'fahrwerk',   c:[1855,1880], t:[[1660,1830],[2050,1830]] },
+  { n:5,  g:'karosserie', c:[1855,1590], t:[[1855,1505]] },
+  { n:6,  g:'karosserie', c:[1535,1040], t:[[1535, 965]] },
+  { n:7,  g:'karosserie', c:[2392,1010], t:[[2392, 930]] },
+  { n:8,  g:'karosserie', c:[1010, 650], t:[[1048, 495]] },
+  { n:9,  g:'karosserie', c:[ 162,1580], t:[[ 162,1468]] },
+  { n:10, g:'karosserie', c:[3455,1570], t:[[3455,1445]] },
+];
+
+/* ---------- SVG-Hologramme ---------- */
+const svgWrap = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+function brakeSVG(){
+  const c = 220; let s = '';
+  s += `<circle class="o f" cx="${c}" cy="${c}" r="190"/><circle class="o thin" cx="${c}" cy="${c}" r="176"/>`;
+  s += `<circle class="o" cx="${c}" cy="${c}" r="118"/>`;
+  for(let i=0;i<36;i++){
+    const a = i*Math.PI/18, x1=c+128*Math.cos(a), y1=c+128*Math.sin(a), x2=c+166*Math.cos(a), y2=c+166*Math.sin(a);
+    s += `<line class="o thin" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+  }
+  for(let i=0;i<18;i++){
+    const a = i*Math.PI/9+0.17, x=c+147*Math.cos(a), y=c+147*Math.sin(a);
+    s += `<circle class="o thin" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/>`;
+  }
+  s += `<circle class="o f" cx="${c}" cy="${c}" r="96"/><circle class="o thin" cx="${c}" cy="${c}" r="62"/>`;
+  for(let i=0;i<5;i++){
+    const a = i*2*Math.PI/5-Math.PI/2, x=c+78*Math.cos(a), y=c+78*Math.sin(a);
+    s += `<circle class="o" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9"/>`;
+  }
+  s += `<circle class="o" cx="${c}" cy="${c}" r="24"/>`;
+  const R1=150,R2=208,a0=-0.58,a1=0.58,pts=[];
+  for(let k=0;k<=24;k++){const a=a0+(a1-a0)*k/24;pts.push([c+R2*Math.cos(a),c+R2*Math.sin(a)]);}
+  for(let k=24;k>=0;k--){const a=a0+(a1-a0)*k/24;pts.push([c+R1*Math.cos(a),c+R1*Math.sin(a)]);}
+  s += `<polygon class="o f2" points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`;
+  s += `<line class="o thin" x1="${c+R1+8}" y1="${c-30}" x2="${c+R2-8}" y2="${c-30}"/><line class="o thin" x1="${c+R1+8}" y1="${c+30}" x2="${c+R2-8}" y2="${c+30}"/>`;
+  return svgWrap(440,440,s);
+}
+function damperSVG(){
+  let s = '';
+  const n=2200, pts=[]; const coils=10, y0=170, y1=420;
+  for(let k=0;k<=n;k++){
+    const t=k/n, th=t*coils*2*Math.PI;
+    pts.push([110+70*Math.sin(th), y0+(y1-y0)*t+16*Math.cos(th)]);
+  }
+  s += `<polyline class="o" style="stroke-width:5" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/>`;
+  s += `<rect class="o f" x="100" y="70" width="20" height="150" rx="6"/>`;
+  s += `<rect class="o f" x="78" y="300" width="64" height="240" rx="12"/>`;
+  s += `<line class="o thin" x1="78" y1="340" x2="142" y2="340"/><line class="o thin" x1="78" y1="380" x2="142" y2="380"/>`;
+  s += `<rect class="o f" x="30" y="150" width="160" height="22" rx="8"/><rect class="o f" x="30" y="420" width="160" height="22" rx="8"/>`;
+  s += `<rect class="o f2" x="55" y="20" width="110" height="48" rx="12"/><circle class="o" cx="110" cy="44" r="12"/>`;
+  s += `<circle class="o f2" cx="110" cy="566" r="28"/><circle class="o" cx="110" cy="566" r="11"/><line class="o" x1="110" y1="540" x2="110" y2="520"/>`;
+  return svgWrap(220,600,s);
+}
+function engineSVG(){
+  let s = '';
+  s += `<rect class="o f" x="120" y="190" width="420" height="190" rx="18"/>`;
+  s += `<rect class="o f" x="130" y="120" width="400" height="70" rx="14"/>`;
+  s += `<rect class="o" x="150" y="100" width="360" height="20" rx="8"/>`;
+  for(let i=0;i<4;i++){
+    const x=170+i*100;
+    s += `<rect class="o f2" x="${x}" y="58" width="44" height="46" rx="8"/><line class="o thin" x1="${x+22}" y1="58" x2="${x+22}" y2="30"/>`;
+  }
+  s += `<rect class="o f" x="150" y="8" width="360" height="22" rx="11"/>`;
+  s += `<path class="o f" d="M160 380 L500 380 L470 470 L190 470 Z"/><line class="o thin" x1="200" y1="425" x2="460" y2="425"/>`;
+  for(let i=1;i<4;i++) s += `<line class="o thin" x1="${120+i*105}" y1="190" x2="${120+i*105}" y2="380"/>`;
+  s += `<circle class="o f" cx="80" cy="300" r="52"/><circle class="o" cx="80" cy="300" r="24"/>`;
+  s += `<circle class="o f" cx="70" cy="170" r="30"/><circle class="o" cx="70" cy="170" r="12"/>`;
+  s += `<line class="o thin" x1="38" y1="330" x2="42" y2="170"/><line class="o thin" x1="100" y1="250" x2="90" y2="188"/>`;
+  s += `<circle class="o f2" cx="600" cy="250" r="70"/><circle class="o" cx="600" cy="250" r="44"/><circle class="o thin" cx="600" cy="250" r="22"/>`;
+  for(let i=0;i<9;i++){const a=i*2*Math.PI/9; s+=`<line class="o thin" x1="${600+22*Math.cos(a)}" y1="${250+22*Math.sin(a)}" x2="${600+44*Math.cos(a+.5)}" y2="${250+44*Math.sin(a+.5)}"/>`;}
+  s += `<path class="o" d="M540 210 L525 190"/><path class="o" d="M540 300 L525 330"/>`;
+  s += `<path class="o f" d="M520 380 C560 380 600 340 600 322"/><path class="o thin" d="M500 380 C560 400 640 360 640 322"/>`;
+  s += `<line class="o thin" x1="120" y1="500" x2="540" y2="500"/><line class="o thin" x1="120" y1="490" x2="120" y2="510"/><line class="o thin" x1="540" y1="490" x2="540" y2="510"/>`;
+  return svgWrap(700,520,s);
+}
+const ART = { motor: engineSVG, disc_f: brakeSVG, disc_r: brakeSVG, damp_f: damperSVG, damp_r: damperSVG };
+
+/* ---------- Aufbau ---------- */
+let meta;
+const layer = id => document.getElementById(id);
+function mkImg(name, host){
+  const m = meta[name], el = new Image();
+  el.src = (MODE === 'lite' && m.fm) ? m.fm : m.file; el.alt = ''; el.decoding = 'async'; el.className = 'p' + (name === 'shell' || name === 'holes' ? ' static' : ''); el.draggable = false;
+  el.style.cssText = `left:${m.x+OX}px;top:${m.y}px;width:${m.w}px;height:${m.h}px`;
+  host.appendChild(el); return el;
+}
+
+fetch('assets/parts.json').then(r => r.json()).then(j => {
+  meta = j.parts;
+  if (MODE === 'static') { buildStatic(); return; }
+  mkImg('holes', layer('g-holes')).style.opacity = 0;
+  parts.holes = { el: layer('g-holes').firstChild };
+  mkImg('shell', layer('g-shell'));
+
+  const sm = meta.shell;
+  if (MODE === 'full') {
+    // Bodenspiegelung der zusammengebauten Karosserie
+    const rimg = new Image(); rimg.src = sm.file; rimg.alt = '';
+    rimg.style.cssText = `left:${sm.x+OX}px;top:0;width:${sm.w}px;height:${sm.h}px`;
+    layer('refl').appendChild(rimg);
+    // Lichtreflex, der über den Lack läuft (nur auf der Form der Karosserie)
+    const sh = layer('sheen');
+    sh.style.cssText = `left:${sm.x+OX}px;top:${sm.y}px;width:${sm.w}px;height:${sm.h}px;-webkit-mask-image:url(${sm.file});mask-image:url(${sm.file});background-position:0% 0`;
+  }
+
+  const hostFor = g => g === 'rad' ? layer('g-rad') : layer('g-kar');
+  PART_ORDER.forEach(n => {
+    const el = mkImg(n, hostFor(PART_CFG[n][5]));
+    el.dataset.pos = PART_POS[n];
+    parts[n] = { el, cfg: PART_CFG[n] };
+  });
+  Object.entries(INNER).forEach(([id, c]) => {
+    const d = document.createElement('div'); d.className = 'inner'; d.innerHTML = ART[id]();
+    d.style.cssText = `left:${c.fin[0]-c.w/2}px;top:${c.fin[1]-c.h/2}px;width:${c.w}px;height:${c.h}px`;
+    d.dataset.pos = PART_POS[id];
+    layer('g-' + c.g).appendChild(d); parts[id] = { el: d, inner: c };
+  });
+  buildLabels();
+  buildUI();
+  onScroll(true);
+  requestAnimationFrame(loop);
+});
+
+/* ---------- Katalog-Nummern ---------- */
+function buildLabels(){
+  layer('labels').innerHTML = CALLOUTS.map(o => {
+    const lines = o.t.map(t => `<line x1="${o.c[0]}" y1="${o.c[1]}" x2="${t[0]}" y2="${t[1]}"/><circle class="dot" cx="${t[0]}" cy="${t[1]}" r="8"/>`).join('');
+    return `<g class="co" data-g="${o.g}" data-pos="${o.n}">${lines}<circle class="ring" cx="${o.c[0]}" cy="${o.c[1]}" r="38"/><text x="${o.c[0]}" y="${o.c[1]+2}">${o.n}</text></g>`;
+  }).join('');
+  layer('legend-ol').innerHTML = LEGEND.map(l => `<li data-g="${l.g}" data-pos="${l.n}"><button type="button"><b>${l.n}</b><span>${l.t}</span></button></li>`).join('');
+}
+
+/* ---------- Kamera ---------- */
+// cx, cy: Mittelpunkt, V: sichtbare Breite (Desktop), Vm: sichtbare Breite (Hochformat)
+const KF = [
+  { p:0.00, cx:1835, cy:1075, V:3900, Vm:3300, sy:.76, sym:.68 },
+  { p:0.09, cx:1835, cy:1075, V:3500, Vm:3300, sy:.70 },
+  { p:0.38, cx:1820, cy:1080, V:3900, Vm:3600 },
+  { p:0.44, cx:1820, cy:1080, V:3900, Vm:3600 },
+  { p:0.50, cx: 900, cy: 700, V:2400, Vm:1300, cxm: 600, cym: 600, sym:.34 },   // Motor
+  { p:0.60, cx:1650, cy:1560, V:3300, Vm:1500, cxm: 830, cym:1560, sy:.33, sym:.34 },   // Räder
+  { p:0.71, cx:1850, cy:1640, V:2300, Vm:1400, cxm:1855, cym:1700, sym:.34 },   // Fahrwerk
+  { p:0.82, cx:1820, cy: 760, V:3000, Vm:2300, cxm:1950, cym: 700, sym:.34 },   // Karosserie
+  { p:0.89, cx:1820, cy:1080, V:3900, Vm:3600 },
+  { p:0.97, cx:1835, cy:1075, V:3700, Vm:3400, sy:.36 },
+  { p:1.00, cx:1835, cy:1075, V:3700, Vm:3400, sy:.36 },
+];
+function camAt(p, portrait){
+  let i = 0; while (i < KF.length - 2 && p > KF[i+1].p) i++;
+  const a = KF[i], b = KF[i+1], t = ease(seg(p, a.p, b.p));
+  const V = portrait ? [a.Vm, b.Vm] : [a.V, b.V];
+  const g = (k, km, o) => portrait ? (o[km] ?? o[k]) : o[k];
+  const sa = (portrait ? (a.sym ?? a.sy) : a.sy) ?? .5, sb = (portrait ? (b.sym ?? b.sy) : b.sy) ?? .5;
+  const cxa = g('cx','cxm',a), cxb = g('cx','cxm',b), cya = g('cy','cym',a), cyb = g('cy','cym',b);
+  return { cx: cxa + (cxb-cxa)*t, cy: cya + (cyb-cya)*t, V: V[0] + (V[1]-V[0])*t, sy: sa + (sb-sa)*t };
+}
+
+/* ---------- UI ---------- */
+const card = layer('card'), cNo = layer('c-no'), cH = layer('c-h'), cP = layer('c-p'), cUl = layer('c-ul');
+const dots = layer('dots');
+let activeId = null;
+function buildUI(){
+  dots.innerHTML = CHAPTERS.map((c,i) => `<button data-i="${i}" aria-label="${c.h}"><i></i><span>${c.h.split(' ')[0]}</span></button>`).join('');
+  dots.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const c = CHAPTERS[+b.dataset.i];
+    scrollToP((c.a + c.b) / 2);
+  });
+}
+function setChapter(c){
+  const id = c ? c.id : null;
+  if (id === activeId) return; activeId = id;
+  if (id) world.setAttribute('data-active', id); else world.removeAttribute('data-active');
+  dots.querySelectorAll('button').forEach((b,i) => b.classList.toggle('on', CHAPTERS[i].id === id));
+  document.querySelectorAll('#legend-ol li').forEach(li => li.classList.toggle('on', li.dataset.g === id));
+  if (!c){ card.classList.remove('on'); return; }
+  showCard(c);
+}
+function showCard(c){
+  card.classList.remove('on');
+  setTimeout(() => {
+    if (activeId !== c.id || detailOpen) return;
+    cNo.textContent = c.no; cH.textContent = c.h; cP.textContent = c.p;
+    cUl.innerHTML = c.tags.map(t => `<li>${t}</li>`).join('');
+    card.classList.add('on');
+  }, 160);
+}
+
+/* ---------- Teile anklicken ---------- */
+const detailEl = layer('detail'), dNo = layer('d-no'), dH = layer('d-h'), dP = layer('d-p'), dUl = layer('d-ul');
+const tipEl = layer('tip'), tipHint = layer('tiphint');
+let detailOpen = false, hovPos = 0;
+const touchOnly = matchMedia('(hover: none)').matches;
+tipHint.textContent = touchOnly ? 'Teil antippen für Details' : 'Teil anklicken für Details';
+const posOf = t => { const el = t && t.closest ? t.closest('[data-pos]') : null; return el ? +el.dataset.pos : 0; };
+function mark(cls, pos){
+  document.querySelectorAll('[data-pos]').forEach(el => el.classList.toggle(cls, pos > 0 && +el.dataset.pos === pos));
+}
+function setHover(pos, e){
+  if (pos !== hovPos){ hovPos = pos; mark('hov', pos); }
+  if (pos && e && e.pointerType !== 'touch'){
+    tipEl.textContent = `${pos} · ${LEGEND[pos-1].t}`;
+    tipEl.style.transform = `translate(${e.clientX + 16}px,${e.clientY + 18}px)`;
+    tipEl.style.opacity = 1;
+  } else tipEl.style.opacity = 0;
+}
+function openDetail(pos){
+  const d = DETAIL[pos]; if (!d) return;
+  mark('sel', pos); detailOpen = true; setHover(0);
+  dNo.textContent = `Pos. ${pos} · ${LEGEND[pos-1].t}`;
+  dH.textContent = d.h; dP.textContent = d.p;
+  dUl.innerHTML = d.tags.map(t => `<li>${t}</li>`).join('');
+  card.classList.remove('on'); detailEl.classList.add('on');
+  const ch = CHAPTERS.find(c => c.id === LEGEND[pos-1].g);
+  if (ch) scrollToP((ch.a + ch.b) / 2);
+  layer('d-x').focus({ preventScroll:true });
+}
+function closeDetail(){
+  if (!detailOpen) return;
+  detailOpen = false; mark('sel', 0);
+  detailEl.classList.remove('on');
+  const c = CHAPTERS.find(x => x.id === activeId); if (c) showCard(c);
+}
+world.addEventListener('pointermove', e => setHover(posOf(e.target), e));
+world.addEventListener('pointerleave', () => setHover(0));
+layer('legend').addEventListener('pointerover', e => setHover(posOf(e.target)));
+layer('legend').addEventListener('pointerleave', () => setHover(0));
+stage.addEventListener('click', e => {
+  if (e.target.closest('.detail')) return;
+  const pos = posOf(e.target);
+  if (pos && stage.classList.contains('interactive')) { openDetail(pos); return; }
+  if (detailOpen) closeDetail();
+});
+layer('d-x').addEventListener('click', closeDetail);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+addEventListener('wheel', e => { if (detailOpen && Math.abs(e.deltaY) > 4) closeDetail(); }, { passive: true });
+addEventListener('touchmove', () => { if (detailOpen) closeDetail(); }, { passive: true });
+
+/* ---------- Scroll ---------- */
+let target = 0, cur = 0;
+function storyRange(){
+  const r = story.getBoundingClientRect();
+  const top = r.top + scrollY;
+  return { top, len: story.offsetHeight - innerHeight };
+}
+function onScroll(force){
+  const { top, len } = storyRange();
+  target = reduce ? .46 : cl((scrollY - top) / Math.max(1, len));
+  if (force) cur = target;
+}
+function scrollToP(p){
+  const { top, len } = storyRange();
+  scrollTo({ top: top + len * p, behavior: 'smooth' });
+}
+addEventListener('scroll', () => onScroll(false), { passive: true });
+addEventListener('resize', () => { if (MODE === 'static') return; onScroll(true); render(cur); });
+
+/* ---------- Render ---------- */
+const heroEl = layer('hero'), hintEl = layer('hint'), ctaEl = layer('cta'), glowEl = layer('glow');
+const floorEl = layer('floor'), labelsEl = layer('labels'), legendEl = layer('legend');
+const reflEl = layer('refl'), sheenEl = layer('sheen'), horizonEl = layer('horizon');
+
+function partE(a, b, p){ return ease(seg(p, a, b)) * (1 - ease(seg(p, END_A, END_B))); }
+
+let idleTimer = 0;
+function markMoving(){
+  if (MODE === 'full') stage.classList.add('moving');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => stage.classList.remove('moving'), 180);   // danach neu rastern: scharf
+}
+
+function render(p){
+  markMoving();
+  const vw = innerWidth, vh = innerHeight, portrait = vw / vh < 1.05;
+  const cam = camAt(p, portrait);
+  const s = vw / cam.V;
+  world.style.transform = `translate(${(vw/2 - cam.cx*s).toFixed(2)}px,${(vh*cam.sy - cam.cy*s).toFixed(2)}px) scale(${s.toFixed(5)})`;
+
+  let maxE = 0;
+  PART_ORDER.forEach(n => {
+    const P = parts[n]; if (!P) return;
+    const [dx, dy, rot, a, b] = P.cfg;
+    const e = partE(a, b, p); maxE = Math.max(maxE, e);
+    P.el.style.transform = e < .0005 ? '' : `translate(${(dx*e).toFixed(1)}px,${(dy*e).toFixed(1)}px) rotate(${(rot*e).toFixed(2)}deg)`;
+  });
+  Object.keys(INNER).forEach(id => {
+    const P = parts[id]; if (!P) return;
+    const c = P.inner;
+    const e = partE(c.a, c.b, p);
+    const x = (c.home[0] - c.fin[0]) * (1 - e), y = (c.home[1] - c.fin[1]) * (1 - e);
+    const fade = ease(seg(p, c.a, c.a + .06)) * (1 - ease(seg(p, END_A - .02, END_A + .03)));
+    P.el.style.opacity = fade.toFixed(3);
+    P.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(.55 + .45*e).toFixed(3)})`;
+  });
+  if (parts.holes) parts.holes.el.style.opacity = cl(maxE * 3).toFixed(3);
+
+  const ex = ease(seg(p, .1, .36)) * (1 - ease(seg(p, END_A, END_B)));
+  floorEl.style.transform = `scale(${(1 - .25*ex).toFixed(3)}, ${(1 + .1*ex).toFixed(3)})`;
+  floorEl.style.opacity = (1 - .4*ex).toFixed(2);
+  horizonEl.style.opacity = (.45 * (1 - ex)).toFixed(3);
+  reflEl.style.opacity = (1 - cl(ex * 2.2)).toFixed(3);
+  glowEl.style.setProperty('--g', ex.toFixed(3));
+
+  // Lichtreflex: einmal beim Start, einmal beim Zusammenbau
+  const sweep = Math.max(seg(p, .0, .085), 0) * (p < .5 ? 1 : 0) + (p > .5 ? seg(p, .93, .995) : 0);
+  const sOn = (p < .1) ? (1 - ease(seg(p, .075, .1))) : (p > .93 ? 1 : 0);
+  sheenEl.style.backgroundPosition = `${(sweep * 100).toFixed(1)}% 0`;
+  sheenEl.style.opacity = sOn.toFixed(2);
+
+  const lo = ease(seg(p, .38, .45)) * (1 - ease(seg(p, .885, .91)));
+  labelsEl.style.opacity = lo.toFixed(3);
+  legendEl.style.opacity = lo.toFixed(3);
+  tipHint.style.opacity = (lo * (detailOpen ? 0 : 1)).toFixed(3);
+  stage.classList.toggle('interactive', lo > .55);
+  if (lo < .5) { closeDetail(); setHover(0); }
+
+  const ho = 1 - ease(seg(p, .02, .09));
+  heroEl.style.opacity = ho.toFixed(3);
+  heroEl.style.transform = `translateY(${(-30*(1-ho)).toFixed(1)}px)`;
+  hintEl.style.opacity = (1 - seg(p, .0, .04)).toFixed(3);
+
+  const co = ease(seg(p, .925, .975));
+  ctaEl.style.opacity = co.toFixed(3);
+  ctaEl.style.transform = `translate(-50%,${((1-co)*24).toFixed(1)}px)`;
+  ctaEl.classList.toggle('on', co > .5);
+  reflEl.style.opacity = ((1 - cl(ex * 2.2)) * (1 - .6 * co)).toFixed(3);
+
+  setChapter(CHAPTERS.find(c => p >= c.a && p < c.b) || null);
+}
+
+let last = -1;
+function loop(){
+  cur += (target - cur) * (reduce ? 1 : .11);
+  if (Math.abs(target - cur) < .00006) cur = target;
+  if (cur !== last){ render(cur); last = cur; }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Öffnungsstatus ---------- */
+(function openStatus(){
+  try {
+    const f = new Intl.DateTimeFormat('en-US', { timeZone:'Europe/Berlin', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false });
+    const o = {}; f.formatToParts(new Date()).forEach(x => o[x.type] = x.value);
+    const d = { Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6, Sun:7 }[o.weekday];
+    const mins = (+o.hour % 24) * 60 + +o.minute;
+    const close = d === 5 ? 14*60 : 17*60;
+    const isOpen = d <= 5 && mins >= 8*60 && mins < close;
+    const row = document.querySelector(`#hours tr[data-d="${d}"]`); if (row) row.classList.add('today');
+    const st = document.getElementById('status'); st.hidden = false;
+    st.classList.toggle('closed', !isOpen);
+    document.getElementById('status-t').textContent = isOpen ? `Jetzt geöffnet · bis ${d === 5 ? '14:00' : '17:00'} Uhr` : 'Gerade geschlossen';
+  } catch (e) {}
+})();
+
+/* ---------- Einblend-Effekte unten ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.rev').forEach((el, i) => { el.style.transitionDelay = (i % 6) * 70 + 'ms'; io.observe(el); });
+})();
+</script>
+<script>
+(function(){
+  var h=document.querySelector('.top'),b=document.getElementById('burger');
+  if(!h||!b)return;
+  function set(o){h.classList.toggle('open',o);document.body.classList.toggle('menu-open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Menü schließen':'Menü öffnen')}
+  b.addEventListener('click',function(){set(!h.classList.contains('open'))});
+  h.querySelectorAll('.nav a').forEach(function(a){a.addEventListener('click',function(){set(false)})});
+  addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+  addEventListener('resize',function(){if(innerWidth>860)set(false)});
+})();
+</script>
+</body>
+</html>

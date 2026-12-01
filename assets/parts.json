@@ -1,0 +1,86 @@
+{
+ "W": 3040,
+ "H": 2016,
+ "parts": {
+  "shell": {
+   "file": "assets/shell.webp",
+   "x": 40,
+   "y": 579,
+   "w": 2929,
+   "h": 950,
+   "fm": "assets/m/shell.webp"
+  },
+  "door_f": {
+   "file": "assets/door_f.webp",
+   "x": 884,
+   "y": 614,
+   "w": 763,
+   "h": 699,
+   "fm": "assets/m/door_f.webp"
+  },
+  "door_r": {
+   "file": "assets/door_r.webp",
+   "x": 1582,
+   "y": 614,
+   "w": 721,
+   "h": 709,
+   "fm": "assets/m/door_r.webp"
+  },
+  "wheel_f": {
+   "file": "assets/wheel_f.webp",
+   "x": 270,
+   "y": 1040,
+   "w": 461,
+   "h": 453,
+   "fm": "assets/m/wheel_f.webp"
+  },
+  "wheel_r": {
+   "file": "assets/wheel_r.webp",
+   "x": 2090,
+   "y": 1054,
+   "w": 481,
+   "h": 473,
+   "fm": "assets/m/wheel_r.webp"
+  },
+  "bumper_f": {
+   "file": "assets/bumper_f.webp",
+   "x": 41,
+   "y": 938,
+   "w": 242,
+   "h": 443,
+   "fm": "assets/m/bumper_f.webp"
+  },
+  "bumper_r": {
+   "file": "assets/bumper_r.webp",
+   "x": 2762,
+   "y": 836,
+   "w": 206,
+   "h": 529,
+   "fm": "assets/m/bumper_r.webp"
+  },
+  "skirt": {
+   "file": "assets/skirt.webp",
+   "x": 792,
+   "y": 1318,
+   "w": 1234,
+   "h": 69,
+   "fm": "assets/m/skirt.webp"
+  },
+  "mirror": {
+   "file": "assets/mirror.webp",
+   "x": 1005,
+   "y": 770,
+   "w": 185,
+   "h": 109,
+   "fm": "assets/m/mirror.webp"
+  },
+  "holes": {
+   "file": "assets/holes.webp",
+   "x": 39,
+   "y": 612,
+   "w": 2931,
+   "h": 917,
+   "fm": "assets/m/holes.webp"
+  }
+ }
+}
