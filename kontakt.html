@@ -31,8 +31,8 @@ img{display:block}
   padding:14px clamp(16px,4vw,48px);background:linear-gradient(#0a0a0cd9,#0a0a0c00)}
 .brand{display:flex;flex-direction:row;align-items:center;line-height:1;gap:14px}
 .brand .bt{display:flex;flex-direction:column;gap:5px}
-.brand img{height:30px;width:auto;display:block}
-@media (max-width:560px){.brand img{height:22px}.brand{gap:10px}}
+.brand img{height:52px;width:auto;display:block}
+@media (max-width:560px){.brand img{height:40px}}
 .brand b{font-family:var(--display);font-stretch:condensed;font-variation-settings:"wdth" 80;font-size:clamp(22px,2.4vw,30px);letter-spacing:.1em;font-weight:700;text-transform:uppercase}
 .brand b i{font-style:normal;color:var(--signal)}
 .brand span{font-family:var(--mono);font-size:10.5px;letter-spacing:.28em;color:var(--mute);text-transform:uppercase}
@@ -92,6 +92,14 @@ h2.t{font-family:var(--display);font-stretch:condensed;font-variation-settings:"
 .lead{color:#cfcbc4;font-size:17px}
 footer{padding:36px clamp(16px,6vw,96px);border-top:1px solid var(--line);color:var(--mute);font-family:var(--mono);font-size:12px;letter-spacing:.06em;display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between}
 footer a:hover{color:var(--ember)}
+.vb-zeile{flex-basis:100%;display:flex;justify-content:flex-start;padding-top:18px;border-top:1px solid var(--line)}
+.vb-credit{display:inline-flex;align-items:center;gap:12px;color:inherit;opacity:.85;transition:opacity .2s;letter-spacing:.06em}
+.vb-credit:hover{opacity:1;color:inherit}
+.vb-credit img{width:52px;height:52px;object-fit:contain;flex:none}
+.vb-credit span{display:grid;line-height:1.25;text-align:left}
+.vb-credit small{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.vb-credit b{font-size:14px;color:var(--bone);font-weight:600;letter-spacing:.04em}
+.vb-credit em{font-style:normal;font-size:12px;color:var(--ember)}
 .rev{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
 .rev.in{opacity:1;transform:none}
 
@@ -155,7 +163,7 @@ form.f small{color:var(--mute);font-size:13px;line-height:1.5}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="index.html" aria-label="ToberKFZ Startseite"><img src="assets/logo-car.webp" alt="" width="141" height="30"><div class="bt"><b>Tober<i>KFZ</i></b><span>Kfz-Werkstatt Sieverstedt</span></div></a>
+  <a class="brand" href="index.html" aria-label="ToberKFZ Startseite"><img src="assets/logo-tober.webp" alt="ToberKFZ, Kfz-Technik" width="160" height="52"></a>
   <button class="burger" id="burger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
   <nav class="nav" id="nav" aria-label="Hauptmenü"><a href="index.html">Home</a><a href="werkstatt.html">KFZ-Werkstatt</a><a href="transporte.html">KFZ-Transporte</a><a href="karriere.html">Karriere</a><a href="kontakt.html" class=on>Kontakt</a><a class="tel" href="tel:+4946039643829">04603 96 43 829</a></nav>
 </header>
@@ -192,6 +200,7 @@ form.f small{color:var(--mute);font-size:13px;line-height:1.5}
   <span>© ToberKFZ</span>
   <span><a href="impressum.html">Impressum</a> &nbsp;·&nbsp; <a href="datenschutz.html">Datenschutz</a> &nbsp;·&nbsp; <a href="agb.html">AGB</a> &nbsp;·&nbsp; <a href="cookies.html">Cookies</a></span>
   <span><a href="https://www.facebook.com/mtautoshopoffiziell" rel="noopener">Facebook</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/mtautoshopoffiziell/" rel="noopener">Instagram</a></span>
+  <div class="vb-zeile"><a class="vb-credit" href="https://vbcreativestudio.com" target="_blank" rel="noopener" aria-label="Website gebaut von VB Creative Studio, vbcreativestudio.com"><img src="assets/vb-logo.png" alt="" width="52" height="52" loading="lazy"><span><small>Website gebaut von</small><b>VB Creative Studio</b><em>vbcreativestudio.com</em></span></a></div>
 </footer>
 <script>
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
